@@ -64,7 +64,7 @@ export async function getTask(userId, taskId) {
   return { task };
 }
 
-export async function createTask(userId, input) {
+export async function createTask(userId, input, { source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const fields = pickDefined(input, TASK_FIELDS);
   const projectId = toObjectId(fields.projectId, "projectId");
@@ -85,12 +85,12 @@ export async function createTask(userId, input) {
       entityType: "task",
       entityId: task._id,
       summary: `Created task "${task.title}"`,
-    }]);
+    }], source);
     return { task: toPublicDocument(task) };
   });
 }
 
-export async function updateTask(userId, taskId, input) {
+export async function updateTask(userId, taskId, input, { source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const id = toObjectId(taskId, "id");
   const changes = pickDefined(input, TASK_FIELDS);
@@ -135,12 +135,12 @@ export async function updateTask(userId, taskId, input) {
       entityType: "task",
       entityId: task._id,
       summary,
-    }]);
+    }], source);
     return { task: toPublicDocument(task) };
   });
 }
 
-export async function deleteTask(userId, taskId) {
+export async function deleteTask(userId, taskId, { source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const id = toObjectId(taskId, "id");
 
@@ -155,7 +155,7 @@ export async function deleteTask(userId, taskId) {
       entityType: "task",
       entityId: task._id,
       summary: `Deleted task "${task.title}"`,
-    }]);
+    }], source);
     return { deleted: true };
   });
 }

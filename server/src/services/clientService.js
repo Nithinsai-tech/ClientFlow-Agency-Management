@@ -43,7 +43,7 @@ export async function getClient(userId, clientId) {
   return { client };
 }
 
-export async function createClient(userId, input) {
+export async function createClient(userId, input, { source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const fields = pickDefined(input, CLIENT_FIELDS);
   if (!fields.name?.trim()) {
@@ -61,12 +61,12 @@ export async function createClient(userId, input) {
       entityType: "client",
       entityId: client._id,
       summary: `Created client "${client.name}"`,
-    }]);
+    }], source);
     return { client: toPublicDocument(client) };
   });
 }
 
-export async function updateClient(userId, clientId, input) {
+export async function updateClient(userId, clientId, input, { source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const id = toObjectId(clientId, "id");
   const changes = pickDefined(input, CLIENT_FIELDS);
@@ -88,12 +88,12 @@ export async function updateClient(userId, clientId, input) {
       entityType: "client",
       entityId: client._id,
       summary: `Updated client "${client.name}"`,
-    }]);
+    }], source);
     return { client: toPublicDocument(client) };
   });
 }
 
-export async function deleteClient(userId, clientId, { force = false } = {}) {
+export async function deleteClient(userId, clientId, { force = false, source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const id = toObjectId(clientId, "id");
 
@@ -150,7 +150,7 @@ export async function deleteClient(userId, clientId, { force = false } = {}) {
         summary: `Deleted client "${client.name}"`,
       },
     ];
-    await recordActivities(session, activities);
+    await recordActivities(session, activities, source);
 
     return {
       deleted: true,

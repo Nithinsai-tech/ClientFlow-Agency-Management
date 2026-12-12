@@ -73,7 +73,7 @@ export async function getProject(userId, projectId) {
   return { project };
 }
 
-export async function createProject(userId, input) {
+export async function createProject(userId, input, { source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const fields = pickDefined(input, PROJECT_FIELDS);
   const clientId = toObjectId(fields.clientId, "clientId");
@@ -95,12 +95,12 @@ export async function createProject(userId, input) {
       entityType: "project",
       entityId: project._id,
       summary: `Created project "${project.name}"`,
-    }]);
+    }], source);
     return { project: toPublicDocument(project) };
   });
 }
 
-export async function updateProject(userId, projectId, input) {
+export async function updateProject(userId, projectId, input, { source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const id = toObjectId(projectId, "id");
   const changes = pickDefined(input, PROJECT_FIELDS);
@@ -142,12 +142,12 @@ export async function updateProject(userId, projectId, input) {
       summary: changedStatus
         ? `Changed project "${project.name}" status to ${project.status}`
         : `Updated project "${project.name}"`,
-    }]);
+    }], source);
     return { project: toPublicDocument(project) };
   });
 }
 
-export async function deleteProject(userId, projectId, { force = false } = {}) {
+export async function deleteProject(userId, projectId, { force = false, source = "dashboard" } = {}) {
   const ownerId = toObjectId(userId, "userId");
   const id = toObjectId(projectId, "id");
 
@@ -183,7 +183,7 @@ export async function deleteProject(userId, projectId, { force = false } = {}) {
         entityId: project._id,
         summary: `Deleted project "${project.name}"`,
       },
-    ]);
+    ], source);
     return { deleted: true, cascaded: { tasks: tasks.length } };
   });
 }

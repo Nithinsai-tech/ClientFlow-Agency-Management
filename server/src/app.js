@@ -5,6 +5,7 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { apiRateLimit } from "./middleware/rateLimit.js";
+import mcpRouter from "./mcp/mcpRouter.js";
 import activityRoutes from "./routes/activityRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import clientRoutes from "./routes/clientRoutes.js";
@@ -26,13 +27,14 @@ export function createApp() {
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   );
-  app.use(express.json({ limit: "1mb" }));
   app.use(
     morgan(":method :url :status :res[content-length] - :response-time ms", {
       skip: () => env.nodeEnv === "test",
     }),
   );
 
+  app.use("/mcp", mcpRouter);
+  app.use(express.json({ limit: "1mb" }));
   app.use("/api/health", healthRoutes);
   app.use("/api", apiRateLimit);
   app.use("/api/auth", authRoutes);

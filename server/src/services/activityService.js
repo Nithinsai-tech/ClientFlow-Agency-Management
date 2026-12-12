@@ -3,10 +3,10 @@ import { ACTIVITY_ENTITY_TYPES, ACTIVITY_TYPES } from "../models/businessEnums.j
 import { getPagination, toObjectId } from "../utils/business.js";
 import { ValidationError } from "../utils/errors.js";
 
-export async function recordActivities(session, activities) {
+export async function recordActivities(session, activities, source = "dashboard") {
   if (!activities.length) return;
   await ActivityLog.create(
-    activities.map((activity) => ({ ...activity, source: "dashboard" })),
+    activities.map((activity) => ({ ...activity, source })),
     { session, ordered: true },
   );
 }
