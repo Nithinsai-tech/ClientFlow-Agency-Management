@@ -5,9 +5,9 @@ projects, and tasks. It combines a web workspace with a remote Model
 Context Protocol (MCP) server, allowing users to manage the same
 business records through Claude.
 
-**Live application:** https://clientflow-frontend-flame.vercel.app\
-**Backend API:** https://clientflow-api-w1nk.onrender.com\
-**Remote MCP endpoint:** https://clientflow-api-w1nk.onrender.com/mcp\
+**Live application:** https://clientflow-frontend-flame.vercel.app
+**Backend API:** https://clientflow-api-w1nk.onrender.com
+**Remote MCP endpoint:** https://clientflow-api-w1nk.onrender.com/mcp
 **GitHub repository:**
 https://github.com/Nithinsai-tech/ClientFlow-Agency-Management
 
