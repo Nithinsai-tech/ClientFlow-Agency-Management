@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { BriefcaseBusiness, CalendarDays, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Activity, BriefcaseBusiness, CalendarDays, CircleCheckBig, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { listClients } from "../api/clients.js";
+import { getDashboardSummary } from "../api/dashboard.js";
 import { createProject, deleteProject, listProjects, updateProject } from "../api/projects.js";
 import { getApiError } from "../api/http.js";
 import { ProjectForm } from "../components/EntityForms.jsx";
-import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, LoadingState, Modal, PageHeader, Pagination, PriorityBadge, StatusBadge } from "../components/ui.jsx";
+import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, LoadingState, Modal, PageHeader, Pagination, PriorityBadge, StatCard, StatusBadge } from "../components/ui.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { PRIORITIES, PROJECT_STATUSES, formatDate, humanize } from "../lib/constants.js";
 import { getId } from "../lib/presentation.js";
@@ -17,6 +18,7 @@ export default function ProjectsPage() {
   const [searchParams] = useSearchParams();
   const [projects, setProjects] = useState([]);
   const [clients, setClients] = useState([]);
+  const [summary, setSummary] = useState(null);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
   const [filters, setFilters] = useState({
     search: "",
@@ -70,6 +72,14 @@ export default function ProjectsPage() {
     return () => window.clearTimeout(timer);
   }, [filters.search, filters.status, filters.priority, filters.clientId, filters.dueAfter, filters.dueBefore]);
 
+  useEffect(() => {
+    let active = true;
+    getDashboardSummary()
+      .then(({ summary: result }) => { if (active) setSummary(result); })
+      .catch((requestError) => { if (active) notify(getApiError(requestError, "Could not load project metrics."), "error"); });
+    return () => { active = false; };
+  }, [notify]);
+
   const updateFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
   const openCreate = () => { setEditing(null); setFormOpen(true); };
   const saveProject = async (input) => {
@@ -108,6 +118,14 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHeader title="Projects" description="Plan and track the work you're delivering for each client." actions={<Button icon={Plus} onClick={openCreate} disabled={!clients.length && !loading}>New project</Button>} />
+      {summary && (
+        <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Total projects" value={summary.projects?.total ?? 0} note="Across your workspace" icon={BriefcaseBusiness} tone="blue" />
+          <StatCard label="Active" value={summary.projects?.byStatus?.active ?? 0} note="Currently underway" icon={Activity} tone="green" />
+          <StatCard label="Planning" value={summary.projects?.byStatus?.planning ?? 0} note="Preparing to start" icon={CalendarDays} tone="orange" />
+          <StatCard label="Completed" value={summary.projects?.byStatus?.completed ?? 0} note="Delivered projects" icon={CircleCheckBig} tone="purple" />
+        </div>
+      )}
       {!loading && !error && !clients.length && (
         <div className="mb-5 rounded-xl border border-warning/20 bg-warning-soft px-4 py-3 text-sm text-warning">
           Add a client before creating a project. <Link to="/clients" className="font-semibold underline">Go to clients</Link>

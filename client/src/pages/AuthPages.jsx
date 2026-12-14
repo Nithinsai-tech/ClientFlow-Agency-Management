@@ -10,7 +10,7 @@ function AuthShell({ title, description, children, footer }) {
     <main className="auth-page flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-[420px]">
         <Link to="/login" className="mb-8 flex items-center justify-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-white shadow-[0_8px_24px_rgba(255,121,0,0.28)]"><BriefcaseBusiness size={21} /></span>
+          <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-white shadow-[0_8px_24px_rgba(255,133,0,0.28)]"><BriefcaseBusiness size={21} /></span>
           <span className="text-xl font-semibold tracking-tight text-ink">Client<span className="text-accent">Flow</span></span>
         </Link>
         <section className="auth-card rounded-2xl border p-6 sm:p-8">

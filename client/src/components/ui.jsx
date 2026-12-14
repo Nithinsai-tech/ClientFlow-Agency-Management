@@ -123,7 +123,7 @@ const statIconStyles = {
 
 export function StatCard({ label, value, note, icon: Icon, tone = "orange" }) {
   return (
-    <div className="rounded-xl border border-line bg-panel p-5 shadow-[0_12px_28px_rgba(0,0,0,0.12)]">
+    <div className="rounded-xl border border-line bg-gradient-to-br from-panel to-panel-raised p-5 shadow-[0_12px_28px_rgba(0,0,0,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/25 hover:shadow-[0_16px_34px_rgba(0,0,0,0.2)]">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>

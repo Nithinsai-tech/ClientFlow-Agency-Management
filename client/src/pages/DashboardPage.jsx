@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, BriefcaseBusiness, CircleAlert, CircleCheckBig, ListTodo, Plus, Users } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, CircleAlert, CircleCheckBig, CircleDashed, Clock3, ListTodo, Plus, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getDashboardSummary } from "../api/dashboard.js";
 import { listClients } from "../api/clients.js";
@@ -8,43 +8,122 @@ import { listTasks } from "../api/tasks.js";
 import { getApiError } from "../api/http.js";
 import ActivityTimeline from "../components/ActivityTimeline.jsx";
 import { Button, ErrorState, LoadingState, PageHeader, PriorityBadge, StatCard, StatusBadge } from "../components/ui.jsx";
-import { formatDate, humanize } from "../lib/constants.js";
+import { formatDate } from "../lib/constants.js";
 import { getId } from "../lib/presentation.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
-function StatusSummary({ title, counts, total }) {
-  const rows = Object.entries(counts || {});
-  const statusColor = {
-    planning: "bg-blue",
-    active: "bg-positive",
-    completed: "bg-purple",
-    on_hold: "bg-warning",
-    cancelled: "bg-danger",
-  };
+const projectStatuses = [
+  { key: "planning", label: "Planning", color: "#2685ff" },
+  { key: "active", label: "Active", color: "#20c982" },
+  { key: "on_hold", label: "On Hold", color: "#ffad4d" },
+  { key: "completed", label: "Completed", color: "#9b6bff" },
+  { key: "cancelled", label: "Cancelled", color: "#f05263" },
+];
+
+function ProjectStatusChart({ counts = {}, total = 0 }) {
+  const projectTotal = Number(total) || 0;
+  const circumference = 2 * Math.PI * 62;
+  let offset = 0;
+  const segments = projectStatuses.map((status) => {
+    const count = Number(counts[status.key]) || 0;
+    const length = projectTotal ? (count / projectTotal) * circumference : 0;
+    const segment = { ...status, count, length, offset };
+    offset += length;
+    return segment;
+  });
+
   return (
-    <section className="rounded-xl border border-line bg-panel p-5">
+    <section className="rounded-xl border border-line bg-panel p-5 shadow-[0_12px_28px_rgba(0,0,0,0.12)] sm:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-ink">{title}</h2>
-          <p className="mt-1 text-xs text-muted">{total} total</p>
+          <h2 className="text-sm font-semibold text-ink">Project overview</h2>
+          <p className="mt-1 text-xs text-muted">Project status distribution</p>
         </div>
-        <span className="text-xs text-muted">{rows.length} statuses</span>
+        <span className="rounded-full border border-line bg-panel-raised px-2.5 py-1 text-xs text-muted">{projectTotal} total</span>
       </div>
-      <div className="mt-5 space-y-4">
-        {rows.map(([status, count]) => {
-          const percentage = total ? Math.round((count / total) * 100) : 0;
-          return (
-            <div key={status}>
-              <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-                <span className="text-muted">{humanize(status)}</span>
-                <span className="font-medium text-ink">{count}</span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                <div className={`h-full rounded-full ${statusColor[status] || "bg-accent"}`} style={{ width: `${percentage}%` }} />
-              </div>
-            </div>
-          );
-        })}
+      <div className="mt-5 grid items-center gap-5 sm:grid-cols-[minmax(160px,0.9fr)_1.1fr]">
+        <div className="mx-auto w-full max-w-[190px]">
+          <svg viewBox="0 0 180 180" role="img" aria-label={`Project status distribution, ${projectTotal} total projects`} className="w-full overflow-visible">
+            <circle cx="90" cy="90" r="62" fill="none" stroke="var(--color-divider)" strokeWidth="19" />
+            {projectTotal > 0 && segments.map((segment) => (
+              <circle
+                key={segment.key}
+                cx="90"
+                cy="90"
+                r="62"
+                fill="none"
+                stroke={segment.color}
+                strokeWidth="19"
+                strokeDasharray={`${segment.length} ${circumference - segment.length}`}
+                strokeDashoffset={-segment.offset}
+                transform="rotate(-90 90 90)"
+              />
+            ))}
+            <text x="90" y="85" textAnchor="middle" className="fill-muted text-[11px]">Projects</text>
+            <text x="90" y="111" textAnchor="middle" className="fill-ink text-[24px] font-semibold">{projectTotal}</text>
+          </svg>
+        </div>
+        <ul className="space-y-3">
+          {segments.map((segment) => {
+            const percentage = projectTotal ? Math.round((segment.count / projectTotal) * 100) : 0;
+            return (
+              <li key={segment.key} className="flex items-center justify-between gap-3 text-sm">
+                <span className="flex min-w-0 items-center gap-2.5 text-muted">
+                  <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: segment.color }} />
+                  {segment.label}
+                </span>
+                <span className="shrink-0 tabular-nums text-ink"><span className="font-medium">{segment.count}</span><span className="ml-2 text-xs text-muted">{percentage}%</span></span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function TaskProgressCard({ tasks = {} }) {
+  const total = Number(tasks.total) || 0;
+  const counts = tasks.byStatus || {};
+  const completed = Number(counts.completed) || 0;
+  const inProgress = (Number(counts.in_progress) || 0) + (Number(counts.review) || 0);
+  const toDo = Number(counts.todo) || 0;
+  const completion = total ? Math.round((completed / total) * 100) : 0;
+  const statuses = [
+    { label: "Completed", value: completed, icon: CircleCheckBig, color: "text-positive", dot: "bg-positive" },
+    { label: "In progress", value: inProgress, icon: Clock3, color: "text-blue", dot: "bg-blue" },
+    { label: "To do", value: toDo, icon: CircleDashed, color: "text-warning", dot: "bg-warning" },
+  ];
+
+  return (
+    <section className="rounded-xl border border-line bg-panel p-5 shadow-[0_12px_28px_rgba(0,0,0,0.12)] sm:p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div><h2 className="text-sm font-semibold text-ink">Task progress</h2><p className="mt-1 text-xs text-muted">Completion across all workspace tasks</p></div>
+        <span className="flex size-10 items-center justify-center rounded-xl border border-accent/15 bg-accent/10 text-accent"><ListTodo size={19} /></span>
+      </div>
+      <div className="mt-6 flex items-end gap-2">
+        <span className="text-4xl font-semibold tracking-tight text-ink">{completion}%</span>
+        <span className="pb-1 text-sm text-muted">complete</span>
+      </div>
+      <p className="mt-1 text-xs text-muted">{completed} of {total} tasks completed</p>
+      <div
+        className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-100"
+        role="progressbar"
+        aria-label="Task completion"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={completion}
+        aria-valuetext={`${completion}% complete`}
+      >
+        <div className="h-full rounded-full bg-gradient-to-r from-accent to-accent-hover transition-[width]" style={{ width: `${completion}%` }} />
+      </div>
+      <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+        {statuses.map(({ label, value, icon: Icon, color, dot }) => (
+          <div key={label} className="rounded-lg border border-line bg-panel-raised p-3">
+            <p className={`flex items-center gap-1.5 text-[11px] sm:text-xs ${color}`}><Icon size={13} /><span className="truncate">{label}</span></p>
+            <p className="mt-2 flex items-center gap-1.5 text-lg font-semibold text-ink"><span className={`size-1.5 rounded-full ${dot}`} />{value}</p>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -99,46 +178,15 @@ export default function DashboardPage() {
         </>}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total clients" value={data?.clients?.total ?? 0} note="Across your workspace" icon={Users} tone="orange" />
-        <StatCard label="Projects" value={data?.projects?.total ?? 0} note={`${data?.projects?.byStatus?.active ?? 0} active`} icon={BriefcaseBusiness} tone="blue" />
-        <StatCard label="Tasks" value={data?.tasks?.total ?? 0} note={`${data?.tasks?.byStatus?.completed ?? 0} completed`} icon={ListTodo} tone="purple" />
-        <StatCard label="Overdue tasks" value={data?.tasks?.overdue ?? 0} note="Not yet completed" icon={CircleAlert} tone="red" />
+        <StatCard label="Total clients" value={data?.clients?.total ?? 0} note="Across your workspace" icon={Users} tone="blue" />
+        <StatCard label="Projects" value={data?.projects?.total ?? 0} note={`${data?.projects?.byStatus?.active ?? 0} active`} icon={BriefcaseBusiness} tone="green" />
+        <StatCard label="Tasks" value={data?.tasks?.total ?? 0} note={`${data?.tasks?.byStatus?.completed ?? 0} completed`} icon={ListTodo} tone="orange" />
+        <StatCard label="Overdue tasks" value={data?.tasks?.overdue ?? 0} note="Not yet completed" icon={CircleAlert} tone="purple" />
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-        <StatusSummary title="Project overview" counts={data?.projects?.byStatus} total={data?.projects?.total} />
-        <section className="rounded-xl border border-line bg-panel p-5 shadow-[0_12px_28px_rgba(0,0,0,0.12)]">
-          {(() => {
-            const counts = data?.tasks?.byStatus || {};
-            const total = data?.tasks?.total || 0;
-            const completed = counts.completed || 0;
-            const pending = counts.todo || 0;
-            const active = (counts.in_progress || 0) + (counts.review || 0);
-            const completion = total ? Math.round((completed / total) * 100) : 0;
-            return (
-              <>
-                <div className="flex items-start justify-between gap-4">
-                  <div><h2 className="text-sm font-semibold text-ink">Task progress</h2><p className="mt-1 text-xs text-muted">Completion across all workspace tasks</p></div>
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-positive-soft text-positive"><CircleCheckBig size={19} /></span>
-                </div>
-                <div className="mt-6 flex items-end gap-2"><span className="text-4xl font-semibold tracking-tight text-ink">{completion}%</span><span className="pb-1 text-sm text-muted">complete</span></div>
-                <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${completion}% of tasks completed`}>
-                  <span className="bg-positive transition-all" style={{ width: `${completion}%` }} />
-                  <span className="bg-blue transition-all" style={{ width: `${total ? Math.round((active / total) * 100) : 0}%` }} />
-                  <span className="bg-accent transition-all" style={{ width: `${total ? Math.round((pending / total) * 100) : 0}%` }} />
-                </div>
-                <div className="mt-5 grid grid-cols-3 gap-3">
-                  {[["Completed", completed, "bg-positive"], ["In progress", active, "bg-blue"], ["To do", pending, "bg-accent"]].map(([label, count, color]) => (
-                    <div key={label} className="rounded-lg border border-line bg-panel-raised p-3">
-                      <p className="flex items-center gap-1.5 text-xs text-muted"><span className={`size-1.5 rounded-full ${color}`} />{label}</p>
-                      <p className="mt-2 text-lg font-semibold text-ink">{count}</p>
-                    </div>
-                  ))}
-                </div>
-              </>
-            );
-          })()}
-        </section>
+        <ProjectStatusChart counts={data?.projects?.byStatus} total={data?.projects?.total} />
+        <TaskProgressCard tasks={data?.tasks} />
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">

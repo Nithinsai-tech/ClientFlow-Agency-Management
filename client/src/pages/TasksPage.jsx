@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays, CheckSquare, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { CalendarDays, CheckSquare, CircleCheckBig, Clock3, ListTodo, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { listProjects } from "../api/projects.js";
+import { getDashboardSummary } from "../api/dashboard.js";
 import { createTask, deleteTask, getTask, listTasks, updateTask } from "../api/tasks.js";
 import { getApiError } from "../api/http.js";
 import { TaskForm } from "../components/EntityForms.jsx";
-import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, LoadingState, Modal, PageHeader, Pagination, PriorityBadge, StatusBadge } from "../components/ui.jsx";
+import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, LoadingState, Modal, PageHeader, Pagination, PriorityBadge, StatCard, StatusBadge } from "../components/ui.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { PRIORITIES, TASK_STATUSES, formatDate, humanize } from "../lib/constants.js";
 import { getId } from "../lib/presentation.js";
@@ -17,6 +18,7 @@ export default function TasksPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
+  const [summary, setSummary] = useState(null);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
   const [filters, setFilters] = useState({
     search: searchParams.get("search") || "",
@@ -74,6 +76,13 @@ export default function TasksPage() {
   }, [filters, pagination.page]);
 
   useEffect(() => { void loadProjects(); }, [loadProjects]);
+  useEffect(() => {
+    let active = true;
+    getDashboardSummary()
+      .then(({ summary: result }) => { if (active) setSummary(result); })
+      .catch((requestError) => { if (active) notify(getApiError(requestError, "Could not load task metrics."), "error"); });
+    return () => { active = false; };
+  }, [notify]);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setPagination((current) => ({ ...current, page: 1 }));
@@ -134,6 +143,14 @@ export default function TasksPage() {
   return (
     <>
       <PageHeader title="Tasks" description="Assign, prioritize, and track work across your projects." actions={<Button icon={Plus} onClick={openCreate} disabled={!projects.length && optionsLoading}>New task</Button>} />
+      {summary && (
+        <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Total tasks" value={summary.tasks?.total ?? 0} note="Across your workspace" icon={ListTodo} tone="blue" />
+          <StatCard label="In progress" value={(summary.tasks?.byStatus?.in_progress ?? 0) + (summary.tasks?.byStatus?.review ?? 0)} note="Being worked or reviewed" icon={Clock3} tone="green" />
+          <StatCard label="To do" value={summary.tasks?.byStatus?.todo ?? 0} note="Waiting to begin" icon={CheckSquare} tone="orange" />
+          <StatCard label="Completed" value={summary.tasks?.byStatus?.completed ?? 0} note="Finished tasks" icon={CircleCheckBig} tone="purple" />
+        </div>
+      )}
       {!loading && !error && !projects.length && <div className="mb-5 rounded-xl border border-warning/20 bg-warning-soft px-4 py-3 text-sm text-warning">Create a project before adding tasks. <Link to="/projects" className="font-semibold underline">Go to projects</Link></div>}
       <section className="overflow-hidden rounded-xl border border-line bg-panel">
         <div className="grid gap-3 border-b border-line px-4 py-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:px-5">

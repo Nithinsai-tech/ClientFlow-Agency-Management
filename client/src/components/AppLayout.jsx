@@ -46,7 +46,7 @@ function Sidebar({ mobileOpen, onClose }) {
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-sidebar transition-transform duration-200 md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex h-[76px] items-center justify-between border-b border-line px-5">
           <Link to="/" onClick={onClose} className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-white shadow-[0_6px_18px_rgba(255,121,0,0.24)]">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-white shadow-[0_6px_18px_rgba(255,133,0,0.24)]">
               <BriefcaseBusiness size={19} />
             </span>
             <span>
@@ -158,7 +158,7 @@ export default function AppLayout() {
   const closeMenu = () => setMobileOpen(false);
 
   return (
-    <div className="min-h-screen bg-page text-ink">
+    <div className="app-shell min-h-screen bg-page text-ink">
       <Sidebar mobileOpen={mobileOpen} onClose={closeMenu} />
       <div className="min-h-screen md:pl-64">
         <TopBar onMenu={() => setMobileOpen(true)} />
