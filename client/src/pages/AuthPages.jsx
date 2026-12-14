@@ -7,19 +7,19 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 function AuthShell({ title, description, children, footer }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-page px-4 py-10">
+    <main className="auth-page flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-[420px]">
         <Link to="/login" className="mb-8 flex items-center justify-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-white"><BriefcaseBusiness size={20} /></span>
-          <span className="text-lg font-semibold tracking-tight text-ink">ClientFlow</span>
+          <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-white shadow-[0_8px_24px_rgba(255,121,0,0.28)]"><BriefcaseBusiness size={21} /></span>
+          <span className="text-xl font-semibold tracking-tight text-ink">Client<span className="text-accent">Flow</span></span>
         </Link>
-        <section className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
+        <section className="auth-card rounded-2xl border p-6 sm:p-8">
           <h1 className="text-xl font-semibold tracking-tight text-ink">{title}</h1>
           <p className="mt-1.5 text-sm text-muted">{description}</p>
           <div className="mt-6">{children}</div>
           <div className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">{footer}</div>
         </section>
-        <p className="mt-6 text-center text-xs text-muted">Your workspace data is private to your account.</p>
+        <p className="mt-6 text-center text-xs text-slate-400">Your workspace data is private to your account.</p>
       </div>
     </main>
   );

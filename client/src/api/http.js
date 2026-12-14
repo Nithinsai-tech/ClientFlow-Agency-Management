@@ -1,7 +1,11 @@
 import axios from "axios";
 import { getAccessToken } from "../lib/session.js";
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL?.trim() || "/api";
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const productionApiBaseUrl = "https://clientflow-api-w1nk.onrender.com/api";
+
+export const API_BASE_URL = configuredApiBaseUrl
+  || (import.meta.env.PROD ? productionApiBaseUrl : "/api");
 export const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 20000,

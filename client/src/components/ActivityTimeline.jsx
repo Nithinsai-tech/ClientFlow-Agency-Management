@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight } from "lucide-react";
+import { Activity, ArrowUpRight, CirclePlus, Pencil, Trash2, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatDate, humanize } from "../lib/constants.js";
 
@@ -6,6 +6,14 @@ const entityPaths = {
   client: "/clients",
   project: "/projects",
 };
+
+function activityPresentation(type = "") {
+  if (type.endsWith("_deleted")) return { icon: Trash2, color: "bg-danger-soft text-danger" };
+  if (type.endsWith("_created")) return { icon: CirclePlus, color: "bg-accent-soft text-accent" };
+  if (type === "task_assigned") return { icon: UserRound, color: "bg-purple/10 text-purple" };
+  if (type.endsWith("_updated") || type === "status_changed") return { icon: Pencil, color: "bg-cyan/10 text-cyan" };
+  return { icon: Activity, color: "bg-blue/10 text-blue" };
+}
 
 export default function ActivityTimeline({ activities = [], compact = false }) {
   if (!activities.length) {
@@ -23,10 +31,11 @@ export default function ActivityTimeline({ activities = [], compact = false }) {
       {activities.map((item) => {
         const href = entityPaths[item.entityType];
         const entityExists = !item.type?.endsWith("_deleted");
+        const { icon: Icon, color } = activityPresentation(item.type);
         return (
           <li key={item._id} className={`flex gap-3 ${compact ? "px-4 py-3.5" : "px-5 py-4"}`}>
-            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
-              <Activity size={15} />
+            <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${color}`}>
+              <Icon size={15} />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm leading-5 text-ink">{item.summary}</p>

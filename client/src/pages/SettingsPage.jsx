@@ -64,8 +64,14 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" description="Manage workspace access and your Model Context Protocol connection." />
-      <div className="grid gap-5 xl:grid-cols-[0.8fr_1.2fr]">
-        <section className="rounded-xl border border-line bg-panel p-5">
+      <div className="grid gap-5 xl:grid-cols-[220px_minmax(0,1fr)]">
+        <nav className="h-fit rounded-xl border border-line bg-panel p-3" aria-label="Settings sections">
+          <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Settings</p>
+          <a href="#profile" className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted transition hover:bg-slate-100 hover:text-ink"><ShieldCheck size={16} /> Profile</a>
+          <a href="#mcp-integration" className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted transition hover:bg-slate-100 hover:text-ink"><KeyRound size={16} /> MCP integration</a>
+        </nav>
+        <div className="space-y-5">
+        <section id="profile" className="scroll-mt-24 rounded-xl border border-line bg-panel p-5">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-lg bg-accent-soft text-accent"><ShieldCheck size={19} /></span>
             <div><h2 className="text-sm font-semibold text-ink">Account</h2><p className="mt-0.5 text-xs text-muted">Your signed-in workspace identity</p></div>
@@ -77,7 +83,7 @@ export default function SettingsPage() {
           </dl>
         </section>
 
-        <section className="rounded-xl border border-line bg-panel p-5">
+        <section id="mcp-integration" className="scroll-mt-24 rounded-xl border border-line bg-panel p-5">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-lg bg-accent-soft text-accent"><KeyRound size={19} /></span>
             <div><h2 className="text-sm font-semibold text-ink">MCP access</h2><p className="mt-0.5 text-xs text-muted">Connect an MCP-compatible assistant to ClientFlow</p></div>
@@ -113,15 +119,14 @@ export default function SettingsPage() {
             )}
           </div>
         </section>
-      </div>
-      <section className="mt-5 overflow-hidden rounded-xl border border-line bg-panel">
+        <section className="overflow-hidden rounded-xl border border-line bg-panel">
         <div className="border-b border-line px-5 py-4">
           <h2 className="text-sm font-semibold text-ink">Available MCP tools</h2>
           <p className="mt-1 text-xs text-muted">The existing MCP endpoint exposes these 12 authenticated tools.</p>
         </div>
         <ol className="grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-3">
           {MCP_TOOLS.map(([name, description], index) => (
-            <li key={name} className="flex min-h-24 gap-3 bg-white px-5 py-4">
+            <li key={name} className="flex min-h-24 gap-3 bg-panel px-5 py-4">
               <span className="mt-0.5 text-xs font-medium tabular-nums text-slate-400">{String(index + 1).padStart(2, "0")}</span>
               <div className="min-w-0">
                 <code className="text-xs font-semibold text-ink">{name}</code>
@@ -130,7 +135,9 @@ export default function SettingsPage() {
             </li>
           ))}
         </ol>
-      </section>
+        </section>
+        </div>
+      </div>
       <ConfirmDialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}

@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
   BriefcaseBusiness,
   ChevronRight,
-  CircleUserRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -39,15 +38,15 @@ function Sidebar({ mobileOpen, onClose }) {
       {mobileOpen && (
         <button
           type="button"
-          className="fixed inset-0 z-30 bg-slate-950/30 md:hidden"
+          className="fixed inset-0 z-30 bg-black/65 backdrop-blur-sm md:hidden"
           onClick={onClose}
           aria-label="Close navigation"
         />
       )}
-      <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-white transition-transform duration-200 md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="flex h-[72px] items-center justify-between border-b border-line px-5">
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-sidebar transition-transform duration-200 md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex h-[76px] items-center justify-between border-b border-line px-5">
           <Link to="/" onClick={onClose} className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-white">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-white shadow-[0_6px_18px_rgba(255,121,0,0.24)]">
               <BriefcaseBusiness size={19} />
             </span>
             <span>
@@ -69,7 +68,7 @@ function Sidebar({ mobileOpen, onClose }) {
                   end={end}
                   onClick={onClose}
                   className={({ isActive }) => `flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition ${
-                    isActive ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-slate-50 hover:text-ink"
+                    isActive ? "bg-accent/12 font-medium text-accent ring-1 ring-inset ring-accent/20" : "text-muted hover:bg-slate-100 hover:text-ink"
                   }`}
                 >
                   <Icon size={17} strokeWidth={1.8} />
@@ -84,7 +83,7 @@ function Sidebar({ mobileOpen, onClose }) {
               to="/settings"
               onClick={onClose}
               className={({ isActive }) => `flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition ${
-                isActive ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-slate-50 hover:text-ink"
+                isActive ? "bg-accent/12 font-medium text-accent ring-1 ring-inset ring-accent/20" : "text-muted hover:bg-slate-100 hover:text-ink"
               }`}
             >
               <Settings size={17} strokeWidth={1.8} />
@@ -94,8 +93,8 @@ function Sidebar({ mobileOpen, onClose }) {
         </nav>
 
         <div className="border-t border-line p-3">
-          <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-600">
+          <div className="flex items-center gap-3 rounded-lg border border-line bg-panel/70 px-2 py-2">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-semibold text-accent">
               {(user?.name || "U").slice(0, 1).toUpperCase()}
             </span>
             <span className="min-w-0 flex-1">
@@ -112,7 +111,20 @@ function Sidebar({ mobileOpen, onClose }) {
 
 function TopBar({ onMenu }) {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
+  const currentPage = pathname.startsWith("/clients/")
+    ? "Client profile"
+    : pathname.startsWith("/projects/")
+      ? "Project details"
+      : ({
+        "/": "Overview",
+        "/clients": "Clients",
+        "/projects": "Projects",
+        "/tasks": "Tasks",
+        "/activity": "Activity",
+        "/settings": "Settings",
+      }[pathname] || "Workspace");
 
   const handleLogout = () => {
     logout();
@@ -120,21 +132,20 @@ function TopBar({ onMenu }) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-line bg-white px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-line bg-page/95 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       <div className="flex items-center gap-3">
         <IconButton icon={Menu} label="Open navigation" onClick={onMenu} className="md:hidden" />
-        <span className="hidden text-sm font-medium text-muted md:inline">Agency workspace</span>
+        <span className="hidden text-sm font-medium text-muted md:inline">Workspace</span>
         <ChevronRight size={15} className="hidden text-slate-300 md:block" />
-        <span className="text-sm font-medium text-ink md:hidden">ClientFlow</span>
-        <span className="hidden text-sm font-medium text-ink md:inline">{user?.agencyName || "Overview"}</span>
+        <span className="text-sm font-medium text-ink">{currentPage}</span>
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
         <span className="hidden text-right sm:block">
           <span className="block text-sm font-medium text-ink">{user?.name}</span>
           <span className="block text-xs text-muted">{user?.email}</span>
         </span>
-        <span className="flex size-9 items-center justify-center rounded-full bg-accent-soft text-accent">
-          <CircleUserRound size={18} />
+        <span className="flex size-9 items-center justify-center rounded-full border border-accent/20 bg-accent/10 text-sm font-semibold text-accent">
+          {(user?.name || "U").slice(0, 1).toUpperCase()}
         </span>
         <IconButton icon={LogOut} label="Log out" onClick={handleLogout} className="hidden sm:inline-flex" />
       </div>

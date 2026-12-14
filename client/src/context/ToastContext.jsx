@@ -28,7 +28,7 @@ export function ToastProvider({ children }) {
             <div
               key={toast.id}
               role={toast.type === "error" ? "alert" : "status"}
-              className={`flex items-start gap-3 rounded-xl border bg-white p-3.5 text-sm shadow-lg ${
+              className={`flex items-start gap-3 rounded-xl border bg-panel p-3.5 text-sm shadow-lg ${
                 toast.type === "error" ? "border-danger/25 text-danger" : "border-positive/20 text-positive"
               }`}
             >
